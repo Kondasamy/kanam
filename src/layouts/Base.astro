@@ -65,8 +65,10 @@ const ogImage = image ? new URL(image, Astro.site).toString() : undefined;
     <div class="grain" aria-hidden="true" transition:persist="grain"></div>
     <div class="cursor" aria-hidden="true" transition:persist="cursor"><span></span></div>
     <script>
+      import { initGlass } from '../scripts/glass';
       import { initMotion } from '../scripts/motion';
       initMotion();
+      initGlass();
     </script>
   </body>
 </html>
