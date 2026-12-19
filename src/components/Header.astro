@@ -34,7 +34,7 @@ const [first, ...rest] = [...site.brand];
   </a>
   <button
     type="button"
-    class="glass menu-btn rounded-full sm:hidden"
+    class="glass menu-btn rounded-full"
     aria-expanded="false"
     aria-controls="site-nav"
     aria-label="Menu"
@@ -71,6 +71,12 @@ const [first, ...rest] = [...site.brand];
     width: 48px;
     height: 48px;
     color: var(--color-ink);
+  }
+  /* the Menu button is for phones only; wider screens show the nav itself */
+  @media (min-width: 640px) {
+    .menu-btn {
+      display: none;
+    }
   }
   .menu-btn .i-close,
   .menu-btn[aria-expanded='true'] .i-open {

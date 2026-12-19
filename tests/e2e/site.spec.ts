@@ -130,3 +130,10 @@ test('the gallery and collections navigate with view transitions intact', async 
   await page.getByRole('link', { name: album!.title }).first().click();
   await expect(page.locator('h1')).toHaveText(album!.title);
 });
+
+test('the nav shows either its links or the Menu button, never both', async ({ page }) => {
+  await page.goto('/about');
+  const menu = page.getByRole('button', { name: 'Menu' });
+  const link = page.getByRole('link', { name: 'Explore', exact: true });
+  expect(await menu.isVisible()).not.toBe(await link.isVisible());
+});
