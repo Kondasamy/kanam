@@ -18,7 +18,7 @@ interface Props {
 }
 
 const { title, description = site.description, image, overlay = false, footer = true } = Astro.props;
-const fullTitle = title ? `${title} — ${site.brand}` : `${site.brand} — ${site.tagline}`;
+const fullTitle = title ? `${title} · ${site.brand}` : `${site.brand} · ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(image, Astro.site).toString() : undefined;
 ---

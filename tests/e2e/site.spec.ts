@@ -57,7 +57,14 @@ test('home slideshow moves on and can be paused', async ({ page }) => {
   await page.goto('/');
   const active = page.locator('.slide.is-active');
   await expect(active).toHaveAttribute('aria-label', /^1 of/);
-  await page.getByRole('button', { name: 'Next photograph' }).last().click();
+  const next = page.getByRole('button', { name: 'Next photograph' }).last();
+  if (await next.isVisible()) await next.click();
+  else {
+    // phones have no arrows: swipe left
+    const show = page.locator('[data-slideshow]');
+    await show.dispatchEvent('pointerdown', { pointerType: 'touch', clientX: 300 });
+    await show.dispatchEvent('pointerup', { pointerType: 'touch', clientX: 100 });
+  }
   await expect(active).toHaveAttribute('aria-label', /^2 of/);
   await expect(page.locator('[data-num]')).toHaveText('02');
   const pause = page.locator('[data-pause]');

@@ -1,6 +1,6 @@
 ---
 import { pad, tileLayout, tileSizes } from '../lib/layout';
-import type { Item } from '../lib/photos';
+import { focusStyle, type Item } from '../lib/photos';
 
 interface Props {
   items: Item[];
@@ -20,7 +20,7 @@ const views = ['grid', 'list', 'immersive'];
 <section class="gutter flex flex-wrap items-end justify-between gap-8 pb-10 pt-[clamp(40px,8vh,96px)]">
   <div>
     <p class="m-0 mb-3 font-mono text-[12px] tracking-[0.08em] text-muted">
-      INDEX — {pad(total)} FRAMES
+      INDEX · {pad(total)} FRAMES
     </p>
     <h1 class="m-0 font-display text-[clamp(72px,11vw,168px)] font-normal leading-[.85] tracking-[-0.02em]">
       Explore<span class="italic text-accent">.</span>
@@ -91,7 +91,8 @@ const views = ['grid', 'list', 'immersive'];
                   loading={i < 3 ? 'eager' : 'lazy'}
                   decoding="async"
                   class="ph-img"
-                  style={`background-image:url(${it.blur})`}
+                  style={`background-image:url(${it.blur})${focusStyle(it.focus)}`}
+                  data-focus={it.focus ? '' : undefined}
                 />
               </picture>
               <span class="tile-meta">
@@ -422,6 +423,11 @@ const views = ['grid', 'list', 'immersive'];
     Object.assign(img, { src: it.src, alt: it.alt, width: it.width, height: it.height, loading: 'lazy', decoding: 'async' });
     img.className = 'ph-img';
     img.style.backgroundImage = `url(${it.blur})`;
+    if (it.focus) {
+      img.dataset.focus = '';
+      img.style.setProperty('--fx', `${it.focus.x * 100}%`);
+      img.style.setProperty('--fy', `${it.focus.y * 100}%`);
+    }
     pic.append(img);
     const meta = document.createElement('span');
     meta.className = 'tile-meta';

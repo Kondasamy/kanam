@@ -283,9 +283,7 @@ html[data-refraction] .glass::before {
   }
 }
 
-/* On a phone a landscape photo filling the screen shows only a narrow strip; keep the photo's subject in it. */
-@media (orientation: portrait) {
-  .ph-img[data-focus] {
-    object-position: var(--fx) var(--fy);
-  }
+/* Wherever a photo is cropped (a tall phone screen, a thumbnail, a hover preview), keep its subject in view. */
+.ph-img[data-focus] {
+  object-position: var(--fx) var(--fy);
 }

@@ -85,6 +85,9 @@ export async function allTags() {
 }
 
 /** The serialisable shape the Explore page renders and its JSON pages carry. */
+/** CSS custom properties that crop a photo around its subject (see .ph-img[data-focus] in global.css). */
+export const focusStyle = (focus: Photo['focus'] | null) => (focus ? `;--fx:${focus.x * 100}%;--fy:${focus.y * 100}%` : '');
+
 export function toItem(p: Photo) {
   return {
     id: p.id,
@@ -104,6 +107,7 @@ export function toItem(p: Photo) {
     camera: p.exif.camera ?? '',
     date: formatDate(p.exif.takenAt) ?? '',
     location: p.location,
+    focus: p.focus ?? null,
   };
 }
 

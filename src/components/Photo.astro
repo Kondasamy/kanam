@@ -1,5 +1,5 @@
 ---
-import { altText, fallbackSrc, type Photo, srcset } from '../lib/photos';
+import { altText, fallbackSrc, focusStyle, type Photo, srcset } from '../lib/photos';
 
 interface Props {
   photo: Photo;
@@ -28,7 +28,7 @@ const { photo, sizes, eager = false, class: cls, imgClass, alt, transitionName }
     fetchpriority={eager ? 'high' : 'auto'}
     decoding={eager ? 'sync' : 'async'}
     class:list={['ph-img', imgClass]}
-    style={`background-image: url(${photo.blur})${photo.focus ? `;--fx:${photo.focus.x * 100}%;--fy:${photo.focus.y * 100}%` : ''}`}
+    style={`background-image: url(${photo.blur})${focusStyle(photo.focus)}`}
     data-focus={photo.focus ? '' : undefined}
     transition:name={transitionName}
   />
