@@ -57,12 +57,12 @@ const letters = [...site.brand];
       data-next></button>
 
     <div
-      class="on-photo gutter absolute inset-x-0 bottom-[clamp(24px,5vh,56px)] z-[2] flex flex-wrap items-end justify-between gap-8 pointer-events-none"
+      class="on-photo gutter absolute inset-x-0 bottom-[clamp(20px,5vh,56px)] z-[2] flex flex-wrap items-end justify-between gap-5 sm:gap-8 pointer-events-none"
     >
-      <div class="flex min-w-0 flex-col gap-3.5">
+      <div class="flex min-w-0 flex-col gap-2 sm:gap-3.5">
         {
           site.brandNative && (
-            <p class="fade-up m-0 text-[20px] [animation-delay:.4s]">
+            <p class="fade-up m-0 text-[17px] sm:text-[20px] [animation-delay:.4s]">
               <span lang={site.brandNative.lang} class="font-native font-semibold text-accent-bright">
                 {site.brandNative.text}
               </span>
@@ -71,7 +71,7 @@ const letters = [...site.brand];
           )
         }
         <h1
-          class="m-0 overflow-hidden pb-[.04em] font-display text-[clamp(88px,17vw,264px)] font-normal leading-[.82] tracking-[-0.02em]"
+          class="m-0 overflow-hidden pb-[.04em] font-display text-[clamp(64px,17vw,264px)] font-normal leading-[.82] tracking-[-0.02em]"
           aria-label={site.brand}
         >
           {
@@ -82,18 +82,18 @@ const letters = [...site.brand];
             ))
           }
         </h1>
-        <p class="m-0 max-w-[30ch] text-[clamp(16px,1.4vw,20px)] text-ink-2">
+        <p class="m-0 max-w-[30ch] text-[clamp(16px,1.4vw,20px)] text-ink-2 max-sm:hidden">
           {site.tagline}
         </p>
       </div>
 
-      <div class="fade-up pointer-events-auto flex w-[min(340px,100%)] flex-col gap-4 [animation-delay:.5s]">
+      <div class="fade-up pointer-events-auto flex w-[min(340px,100%)] flex-col gap-3 sm:gap-4 [animation-delay:.5s]">
         <p class="m-0 flex items-baseline gap-3 font-mono text-[12px] text-muted">
           <span class="text-ink" data-num>01</span><span>/ {pad(slides.length)}</span>
           <span class="sr-only" aria-live="polite" data-live></span>
         </p>
-        <p class="m-0 font-display text-[30px] leading-[1.05]" data-caption-title>{label(first)}</p>
-        <p class="m-0 min-h-[3.4em] font-mono text-[11px] leading-[1.7] tracking-[0.02em] text-muted" data-caption-exif>
+        <p class="m-0 font-display text-[22px] leading-[1.05] sm:text-[30px]" data-caption-title>{label(first)}</p>
+        <p class="m-0 min-h-[3.4em] font-mono text-[11px] leading-[1.7] tracking-[0.02em] text-muted max-sm:hidden" data-caption-exif>
           {exifCaption(first)}
         </p>
         <div class="h-px overflow-hidden bg-[rgb(237_230_218/.2)]" aria-hidden="true">

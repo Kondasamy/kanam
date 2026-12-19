@@ -28,3 +28,6 @@ exif:
   takenAt: 2022-06-04
 order: 3
 rank: 1
+focus:
+  x: 0.76
+  y: 0.54

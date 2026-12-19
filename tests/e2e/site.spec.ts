@@ -115,6 +115,9 @@ test('a category page shows only that category', async ({ page }) => {
 test('the gallery and collections navigate with view transitions intact', async ({ page }) => {
   test.skip(!album, 'no collections');
   await page.goto('/');
+  // phones keep the nav behind a Menu button
+  const menu = page.getByRole('button', { name: 'Menu' });
+  if (await menu.isVisible()) await menu.click();
   await page.getByRole('link', { name: 'Collections', exact: true }).click();
   await expect(page).toHaveURL(/\/collections$/);
   await page.getByRole('link', { name: album!.title }).first().click();

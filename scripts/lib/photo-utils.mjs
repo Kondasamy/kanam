@@ -112,7 +112,7 @@ export function dhashFromPixels(px) {
 
 export const DUPLICATE_DISTANCE = 6;
 
-export const EDITABLE_FIELDS = ['title', 'alt', 'tags', 'location', 'featured', 'order', 'rank'];
+export const EDITABLE_FIELDS = ['title', 'alt', 'tags', 'location', 'featured', 'order', 'rank', 'focus'];
 
 /** A regenerated entry keeps whatever the person wrote by hand. `exif.takenAt` is editable too, for wrong camera clocks. */
 export function mergeEntry(existing, generated) {

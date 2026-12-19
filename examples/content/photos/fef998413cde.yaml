@@ -28,3 +28,6 @@ exif:
   takenAt: 2020-07-10
 order: 2
 rank: 14
+focus:
+  x: 0.58
+  y: 0.36

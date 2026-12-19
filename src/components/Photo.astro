@@ -28,7 +28,8 @@ const { photo, sizes, eager = false, class: cls, imgClass, alt, transitionName }
     fetchpriority={eager ? 'high' : 'auto'}
     decoding={eager ? 'sync' : 'async'}
     class:list={['ph-img', imgClass]}
-    style={`background-image: url(${photo.blur})`}
+    style={`background-image: url(${photo.blur})${photo.focus ? `;--fx:${photo.focus.x * 100}%;--fy:${photo.focus.y * 100}%` : ''}`}
+    data-focus={photo.focus ? '' : undefined}
     transition:name={transitionName}
   />
 </picture>
