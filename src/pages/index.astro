@@ -172,18 +172,25 @@ const letters = [...site.brand];
   .slide.is-active {
     opacity: 1;
   }
-  /* Shade only as much as each photo needs: a bright sky or street gets a deeper, taller scrim behind the nav and captions. */
+  /*
+   * Shade only as much as each photo needs: a bright sky or street gets a deeper, taller scrim behind the nav, and
+   * deeper pools behind the wordmark and the caption. Between them the photo stays bright enough for the glass
+   * controls to have something to bend.
+   */
   .slide-scrim {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      rgb(14 13 11 / calc(0.3 + var(--lt) * 0.6)) 0%,
-      rgb(14 13 11 / 0) calc(16% + var(--lt) * 16%),
-      rgb(14 13 11 / 0) calc(52% - var(--lb) * 24%),
-      rgb(14 13 11 / calc(0.62 + var(--lb) * 0.5)) 100%
-    );
+    background:
+      radial-gradient(ellipse 60% 48% at 18% 92%, rgb(14 13 11 / calc(0.25 + var(--lb) * 0.45)), transparent 70%),
+      radial-gradient(ellipse 34% 30% at 86% 74%, rgb(14 13 11 / calc(0.2 + var(--lb) * 0.4)), transparent 72%),
+      linear-gradient(
+        180deg,
+        rgb(14 13 11 / calc(0.3 + var(--lt) * 0.6)) 0%,
+        rgb(14 13 11 / 0) calc(16% + var(--lt) * 16%),
+        rgb(14 13 11 / 0) calc(56% - var(--lb) * 18%),
+        rgb(14 13 11 / calc(0.3 + var(--lb) * 0.38)) 100%
+      );
   }
   /* Hidden slides would still download at full width and compete with the first photo; they wait until the page is idle. */
   .slide.is-waiting {

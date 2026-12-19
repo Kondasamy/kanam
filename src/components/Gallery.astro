@@ -382,6 +382,7 @@ const views = ['grid', 'list', 'immersive'];
   import PhotoSwipeLightbox from 'photoswipe/lightbox';
   import { pad, tileLayout, tileSizes } from '../lib/layout';
   import type { Item } from '../lib/photos';
+  import { glass } from '../scripts/glass';
   import { loadGsap, onLeave, reducedMotion } from '../scripts/motion';
 
   type Page = { items: Item[]; start: number; next: string | null };
@@ -546,7 +547,6 @@ const views = ['grid', 'list', 'immersive'];
         isButton: false,
         appendTo: 'root',
         onInit: (el, pswp) => {
-          el.classList.add('glass');
           el.setAttribute('aria-live', 'polite');
           const update = () => {
             const d = (pswp.currSlide?.data.element as HTMLElement | undefined)?.dataset ?? {};
@@ -566,7 +566,10 @@ const views = ['grid', 'list', 'immersive'];
     });
     // PhotoSwipe builds its own buttons; give them the same glass as the rest of the site
     lightbox.on('afterInit', () => {
-      for (const b of lightbox.pswp?.element?.querySelectorAll('.pswp__button') ?? []) b.classList.add('glass');
+      for (const b of lightbox.pswp?.element?.querySelectorAll('.pswp__button, .pswp__caption') ?? []) {
+        b.classList.add('glass');
+        glass(b);
+      }
     });
     lightbox.init();
 
