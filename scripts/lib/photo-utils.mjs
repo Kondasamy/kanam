@@ -17,6 +17,10 @@ const MANUAL_LENS = /^\s*\d+(\.\d+)?\s*mm\s*$/i;
 // Manual lenses are known only by the focal length the body was told. Name yours here; others read "<focal>mm manual lens".
 export const MANUAL_LENSES = { 12: 'Samyang 12mm', 21: 'TTArtisan 21mm', 50: 'Auto Rikenon 55mm f/1.4' };
 
+// Fujifilm writes lens names like "XF56mmF1.2 R"; show them as "Fujinon XF 56mm f/1.2".
+const FUJI_LENS = /^(X[CF])(\d+(?:-\d+)?)mmF([\d.]+(?:-[\d.]+)?)\b.*$/;
+export const lensName = lens => lens.replace(FUJI_LENS, 'Fujinon $1 $2mm f/$3');
+
 export function isManualLens(lens) {
   return !lens || MANUAL_LENS.test(String(lens));
 }
@@ -52,7 +56,7 @@ export function formatExif(raw = {}) {
     ? focal
       ? (MANUAL_LENSES[focal] ?? `${focal}mm manual lens`)
       : null
-    : String(raw.LensModel).trim();
+    : lensName(String(raw.LensModel).trim());
   const date = raw.DateTimeOriginal ?? raw.CreateDate ?? null;
   const iso = date instanceof Date && !Number.isNaN(date.valueOf()) ? date.toISOString().slice(0, 10) : null;
   const takenAt = iso && iso >= (releasedOn(camera) ?? '') ? iso : null;
@@ -112,7 +116,7 @@ export function dhashFromPixels(px) {
 
 export const DUPLICATE_DISTANCE = 6;
 
-export const EDITABLE_FIELDS = ['title', 'alt', 'tags', 'location', 'featured', 'order', 'rank'];
+export const EDITABLE_FIELDS = ['title', 'alt', 'tags', 'location', 'featured', 'order', 'rank', 'focus'];
 
 /** A regenerated entry keeps whatever the person wrote by hand. `exif.takenAt` is editable too, for wrong camera clocks. */
 export function mergeEntry(existing, generated) {

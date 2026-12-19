@@ -17,6 +17,6 @@ const items = photos.slice(0, PAGE_SIZE).map(toItem);
 const next = photos.length > PAGE_SIZE ? `/explore/data/${tag}/2.json` : null;
 ---
 
-<Base title={`${name} — Explore`} description={`Photographs in ${name}.`} image={photos[0] && fallbackSrc(photos[0])}>
+<Base title={`${name} · Explore`} description={`Photographs in ${name}.`} image={photos[0] && fallbackSrc(photos[0])}>
   <Gallery items={items} total={photos.length} allCount={everything.length} tags={tags} active={tag} next={next} />
 </Base>

@@ -282,3 +282,8 @@ html[data-refraction] .glass::before {
     background: var(--color-ground-2);
   }
 }
+
+/* Wherever a photo is cropped (a tall phone screen, a thumbnail, a hover preview), keep its subject in view. */
+.ph-img[data-focus] {
+  object-position: var(--fx) var(--fy);
+}

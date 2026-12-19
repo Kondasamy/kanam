@@ -16,6 +16,11 @@ const photos = defineCollection({
     order: z.number().optional(),
     /** 1 is your best photograph; Explore lists ranked photos first. */
     rank: z.number().optional(),
+    /**
+     * Where the subject is (0–1 from the left and top). On portrait screens a photo that fills a tall frame is cropped
+     * around this point instead of its centre, so the subject stays in view on phones.
+     */
+    focus: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }).optional(),
     base: z.string(),
     width: z.number(),
     height: z.number(),

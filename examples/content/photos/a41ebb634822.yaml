@@ -20,7 +20,7 @@ luma:
   bottom: 0.42
 exif:
   camera: FUJIFILM X-T3
-  lens: XF56mmF1.2 R
+  lens: Fujinon XF 56mm f/1.2
   focalLength: 56
   aperture: 1.2
   shutter: 1/1000s
@@ -28,3 +28,6 @@ exif:
   takenAt: 2022-06-04
 order: 3
 rank: 1
+focus:
+  x: 0.76
+  y: 0.54

@@ -57,7 +57,14 @@ test('home slideshow moves on and can be paused', async ({ page }) => {
   await page.goto('/');
   const active = page.locator('.slide.is-active');
   await expect(active).toHaveAttribute('aria-label', /^1 of/);
-  await page.getByRole('button', { name: 'Next photograph' }).last().click();
+  const next = page.getByRole('button', { name: 'Next photograph' }).last();
+  if (await next.isVisible()) await next.click();
+  else {
+    // phones have no arrows: swipe left
+    const show = page.locator('[data-slideshow]');
+    await show.dispatchEvent('pointerdown', { pointerType: 'touch', clientX: 300 });
+    await show.dispatchEvent('pointerup', { pointerType: 'touch', clientX: 100 });
+  }
   await expect(active).toHaveAttribute('aria-label', /^2 of/);
   await expect(page.locator('[data-num]')).toHaveText('02');
   const pause = page.locator('[data-pause]');
@@ -115,8 +122,18 @@ test('a category page shows only that category', async ({ page }) => {
 test('the gallery and collections navigate with view transitions intact', async ({ page }) => {
   test.skip(!album, 'no collections');
   await page.goto('/');
+  // phones keep the nav behind a Menu button
+  const menu = page.getByRole('button', { name: 'Menu' });
+  if (await menu.isVisible()) await menu.click();
   await page.getByRole('link', { name: 'Collections', exact: true }).click();
   await expect(page).toHaveURL(/\/collections$/);
   await page.getByRole('link', { name: album!.title }).first().click();
   await expect(page.locator('h1')).toHaveText(album!.title);
+});
+
+test('the nav shows either its links or the Menu button, never both', async ({ page }) => {
+  await page.goto('/about');
+  const menu = page.getByRole('button', { name: 'Menu' });
+  const link = page.getByRole('link', { name: 'Explore', exact: true });
+  expect(await menu.isVisible()).not.toBe(await link.isVisible());
 });

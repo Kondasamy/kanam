@@ -57,9 +57,10 @@ location: Bangkok
 featured: true   # shown in the home slideshow
 order: 1         # its position there
 rank: 1          # 1 is your best; Explore lists ranked photos first, then the rest newest first
+focus: { x: 0.7, y: 0.5 }  # where the subject is (0–1 from left and top); phones crop around it
 ```
 
-Tags become the category filters on Explore. **Write real alt text**: it is what screen-reader users get instead of the photograph.
+Tags become the category filters on Explore. Set `focus` on any photo whose subject is off-centre: a phone shows only a narrow strip of a landscape photo, centred on that point. **Write real alt text**: it is what screen-reader users get instead of the photograph.
 
 Export full-size originals if you can. The pipeline never enlarges a photo, so a 1080 px export from a social network is shown at 1080 px at most.
 

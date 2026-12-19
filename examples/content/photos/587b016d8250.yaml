@@ -28,3 +28,6 @@ exif:
   takenAt: null
 order: 7
 rank: 2
+focus:
+  x: 0.7
+  y: 0.6

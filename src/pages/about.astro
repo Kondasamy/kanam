@@ -12,7 +12,10 @@ const lead = (await getEntry('photos', 'eb64332398c5'))?.data ?? photos[0]!;
 const second = (await getEntry('photos', '049cb43c9143'))?.data ?? photos.find(p => p.width > p.height) ?? lead;
 const albums = await getCollection('collections');
 const cameras = [...new Set(photos.map(p => p.exif.camera).filter(Boolean))];
-const lenses = [...new Set(photos.map(p => p.exif.lens).filter(Boolean))].sort();
+// most-used lens first
+const lensCount = new Map<string, number>();
+for (const p of photos) if (p.exif.lens) lensCount.set(p.exif.lens, (lensCount.get(p.exif.lens) ?? 0) + 1);
+const lenses = [...lensCount.keys()].sort((a, b) => lensCount.get(b)! - lensCount.get(a)!);
 const years = photos
   .map(p => p.exif.takenAt?.slice(0, 4))
   .filter((y): y is string => !!y)
@@ -59,37 +62,28 @@ const years = photos
         This site is open source. If you'd like one like it for your own photographs,{' '}
         {site.sourceUrl ? <a href={site.sourceUrl} class="text-ink underline decoration-accent underline-offset-4 hover:text-accent">take the code</a> : 'take the code'}.
       </p>
-      <Signature width={200} class="mt-4 h-auto w-[160px] opacity-90" />
+      <Signature width={200} class="mt-4 h-auto w-[110px] opacity-90 sm:w-[160px]" />
     </div>
 
     <aside class="col-span-12 md:col-span-3 md:col-start-10">
-      <dl class="m-0 grid gap-6 font-mono text-[11px] leading-[1.7]">
-        <div>
-          <dt class="tracking-[0.08em] text-muted">IN THE ARCHIVE</dt>
-          <dd class="m-0 text-ink">{photos.length} photographs · {albums.length} collections</dd>
-        </div>
-        {years.length > 0 && (
-          <div>
-            <dt class="tracking-[0.08em] text-muted">YEARS</dt>
-            <dd class="m-0 text-ink">{years[0]}–{years.at(-1)}</dd>
-          </div>
-        )}
-        {cameras.length > 0 && (
-          <div>
-            <dt class="tracking-[0.08em] text-muted">CAMERA</dt>
-            <dd class="m-0 text-ink">{cameras.join(', ')}</dd>
-          </div>
-        )}
-        {lenses.length > 0 && (
-          <div>
-            <dt class="tracking-[0.08em] text-muted">GLASS</dt>
-            <dd class="m-0 text-ink">{lenses.map(l => <span class="block">{l}</span>)}</dd>
-          </div>
-        )}
-        <div>
-          <dt class="tracking-[0.08em] text-muted">ELSEWHERE</dt>
+      <dl class="m-0 font-mono text-[11px] leading-[1.7]">
+        {[
+          ['ARCHIVE', `${photos.length} photographs, ${albums.length} collections`],
+          years.length > 0 && ['YEARS', `${years[0]}-${years.at(-1)}`],
+          cameras.length > 0 && ['CAMERA', cameras.join(', ')],
+          lenses.length > 0 && ['LENSES', lenses],
+        ]
+          .filter((row): row is [string, string | string[]] => Boolean(row))
+          .map(([term, value]) => (
+            <div class="grid grid-cols-[84px_minmax(0,1fr)] gap-4 border-t border-line py-3">
+              <dt class="tracking-[0.08em] text-muted">{term}</dt>
+              <dd class="m-0 text-ink">{Array.isArray(value) ? value.map(l => <span class="block">{l}</span>) : value}</dd>
+            </div>
+          ))}
+        <div class="grid grid-cols-[84px_minmax(0,1fr)] gap-4 border-y border-line py-3">
+          <dt class="tracking-[0.08em] text-muted">WEBSITE</dt>
           <dd class="m-0">
-            <a href={site.photographer.website} class="text-ink hover:text-accent">{new URL(site.photographer.website).host}</a>
+            <a href={site.photographer.website} class="text-ink hover:text-accent">{new URL(site.photographer.website).host} ↗</a>
           </dd>
         </div>
       </dl>

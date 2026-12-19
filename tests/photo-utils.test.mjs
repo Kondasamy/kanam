@@ -4,6 +4,7 @@ import {
   formatExif,
   formatShutter,
   hamming,
+  lensName,
   lumaFromPixels,
   mergeEntry,
   variantWidths,
@@ -33,7 +34,7 @@ describe('formatExif', () => {
     });
     expect(e).toEqual({
       camera: 'FUJIFILM X-T3',
-      lens: 'XF56mmF1.2 R',
+      lens: 'Fujinon XF 56mm f/1.2',
       focalLength: 56,
       aperture: 1.2,
       shutter: '1/2000s',
@@ -126,5 +127,13 @@ describe('lumaFromPixels', () => {
     const px = new Uint8Array(n * n);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) px[y * n + x] = y < 4 ? 255 : y >= 10 && x >= 8 ? 204 : 0;
     expect(lumaFromPixels(px, n)).toEqual({ top: 1, bottom: 0.8 });
+  });
+});
+
+describe('lensName', () => {
+  it('spells Fujifilm lens names the way people say them', () => {
+    expect(lensName('XF18-55mmF2.8-4 R LM OIS')).toBe('Fujinon XF 18-55mm f/2.8-4');
+    expect(lensName('XC15-45mmF3.5-5.6 OIS PZ')).toBe('Fujinon XC 15-45mm f/3.5-5.6');
+    expect(lensName('RF24-70mm F2.8 L IS USM')).toBe('RF24-70mm F2.8 L IS USM');
   });
 });
