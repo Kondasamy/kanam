@@ -10,6 +10,7 @@ It is also a template. Fork it, put in your own photographs, and publish your ow
 - **Explore:** every photograph in an asymmetric grid, with category filters, three views (grid, list, immersive) and a full-screen lightbox with swipe, zoom and keyboard controls.
 - **Collections:** series you write, told on a scrolling page with camera, lens and exposure under each frame.
 - **About** and **Contact** pages.
+- **Phones** get their own layout: a full-screen menu, a swipeable row of filters, and crops centred on each photo's subject.
 
 Images are served as responsive AVIF and WebP with blurred placeholders. Motion is Lenis smooth scrolling plus GSAP, loaded only on pages that use it. When the visitor asks for reduced motion, the site stops moving.
 
@@ -24,7 +25,11 @@ pnpm dev               # http://localhost:4321
 ```
 
 1. **Edit `site.config.ts`** and the domain in `wrangler.json`. The config holds your name, the site address, the tagline, your email, your social links and the accent colour. Set `brandNative` to `null` if you don't want a second-script wordmark.
-2. **Replace the samples.** Delete `src/content/photos/` and `src/content/collections/` once you have added your own. Replace `src/assets/signature-white.png` with your own mark, or remove the `<Image>` from `src/components/Signature.astro` to show none. Rewrite the text in `src/pages/about.astro`. Swap the mark: draw yours in `public/favicon.svg` and `src/components/Mark.astro`, then run `pnpm icons` for the PNG and ICO icons. The site won't build with no photographs. My photographs are not under the MIT license: see [License](#license).
+2. **Replace the samples.** My photographs are not under the MIT license (see [License](#license)), so swap out:
+   - the sample photos and collection: delete `src/content/photos/` and `src/content/collections/` once you have added your own. The site won't build with no photographs.
+   - the signature: replace `src/assets/signature-white.png`, or remove the `<Image>` from `src/components/Signature.astro` to show none.
+   - the about text in `src/pages/about.astro`.
+   - the mark: draw yours in `public/favicon.svg` and `src/components/Mark.astro`, then run `pnpm icons` for the PNG and ICO icons.
 3. **Add your photographs** (next section).
 4. **Deploy** ([docs/cloudflare.md](docs/cloudflare.md) has the full guide).
 
@@ -80,7 +85,13 @@ photos: [86680b017c28, 81996d323a4b, 3e349c543790]
 The prose that opens the collection.
 ```
 
-## Where your photo list lives
+## Image storage: local or R2
+
+**Local mode (the default).** Variants go to `public/photos/` and deploy with the site. It needs no setup and is good for about 1,500 photographs.
+
+**R2 mode.** Variants go to a Cloudflare R2 bucket on your own image subdomain, behind Cloudflare's CDN, with no egress fees. Use it for a large archive, or to keep images out of git. Put five values in a local `.env` (see `.env.example`) and `pnpm photos` uploads instead of writing files. The keys never reach the build, CI or the browser.
+
+## Backing up your content
 
 `src/content/photos/` and `src/content/collections/` are gitignored, so your photo list, captions and stories stay out of the public code.
 
@@ -88,12 +99,6 @@ The prose that opens the collection.
 - **In local mode,** back the folder up yourself, or delete the two `src/content` lines from `.gitignore` to keep it in git.
 
 CI builds and tests the six samples in `examples/content/`, never your real list.
-
-## Where photos live: local or R2
-
-**Local mode (the default).** Variants go to `public/photos/` and deploy with the site. It needs no setup and is good for about 1,500 photographs.
-
-**R2 mode.** Variants go to a Cloudflare R2 bucket on your own image subdomain, behind Cloudflare's CDN, with no egress fees. Use it for a large archive, or to keep images out of git. Put five values in a local `.env` (see `.env.example`) and `pnpm photos` uploads instead of writing files. The keys never reach the build, CI or the browser.
 
 ## Deploy
 
