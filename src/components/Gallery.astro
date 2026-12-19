@@ -17,18 +17,18 @@ const chips = [{ name: 'All', count: allCount, slug: 'all' }, ...tags];
 const views = ['grid', 'list', 'immersive'];
 ---
 
-<section class="gutter flex flex-wrap items-end justify-between gap-8 pb-10 pt-[clamp(40px,8vh,96px)]">
+<section class="gutter flex flex-wrap items-end justify-between gap-6 pb-4 pt-6 md:gap-8 md:pb-10 md:pt-[clamp(40px,8vh,96px)]">
   <div>
     <p class="m-0 mb-3 font-mono text-[12px] tracking-[0.08em] text-muted">
       INDEX · {pad(total)} FRAMES
     </p>
-    <h1 class="m-0 font-display text-[clamp(72px,11vw,168px)] font-normal leading-[.85] tracking-[-0.02em]">
+    <h1 class="m-0 font-display text-[clamp(56px,11vw,168px)] font-normal leading-[.85] tracking-[-0.02em]">
       Explore<span class="italic text-accent">.</span>
     </h1>
   </div>
-  <div class="flex flex-col items-start gap-4 md:items-end">
-    <nav aria-label="Filter by category">
-      <ul class="m-0 flex list-none flex-wrap gap-2 p-0 md:justify-end">
+  <div class="flex w-full flex-col items-start gap-3 md:w-auto md:items-end md:gap-4">
+    <nav aria-label="Filter by category" class="chip-scroll">
+      <ul class="m-0 flex list-none gap-2 p-0 md:flex-wrap md:justify-end">
         {
           chips.map(c => (
             <li>
@@ -45,10 +45,10 @@ const views = ['grid', 'list', 'immersive'];
         }
       </ul>
     </nav>
-    <div role="group" aria-label="Layout" class="glass flex gap-1 rounded-full p-1">
+    <div role="group" aria-label="Layout" class="glass flex w-full gap-1 rounded-full p-1 md:w-auto">
       {
         views.map(v => (
-          <button type="button" class="view-btn" data-view-btn={v} aria-pressed={v === 'grid' ? 'true' : 'false'}>
+          <button type="button" class="view-btn flex-1 md:flex-none" data-view-btn={v} aria-pressed={v === 'grid' ? 'true' : 'false'}>
             {v}
           </button>
         ))
@@ -287,6 +287,27 @@ const views = ['grid', 'list', 'immersive'];
   }
 
   @media (max-width: 767px) {
+    /* one swipeable row of filters instead of a wrapped block */
+    .chip-scroll {
+      /* bleed to the screen edges, matching .gutter */
+      --g: clamp(20px, 4vw, 56px);
+      margin-inline: calc(-1 * var(--g));
+      width: calc(100% + 2 * var(--g));
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .chip-scroll ul {
+      width: max-content; /* so the end padding scrolls into view */
+      padding-inline: var(--g);
+    }
+    .chip-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .chip {
+      height: 40px;
+      padding: 0 16px;
+      white-space: nowrap;
+    }
     .gallery[data-view='grid'] {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
