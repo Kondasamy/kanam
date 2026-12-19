@@ -1,0 +1,30 @@
+id: 587b016d8250
+source: DSCF2568.jpg
+title: Between trains
+alt: A man waits on a bench as a train blurs past
+tags:
+  - Streets
+location: ""
+featured: true
+base: https://img.kanam.kondasamy.com/photos/587b016d8250
+width: 1080
+height: 720
+widths:
+  - 640
+  - 1024
+  - 1080
+blur: data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAACwAwCdASoYABAAPu1iqU2ppaOiMAgBMB2JQAAIXAeEi7CvW79kWgD+6Phip4gjASOng1sxqfjYudD4gMi2sDwYBF6z5XwhCsITRtZPinfpCpI04PazreejQRhsh9g6LtQv4Vsl1u6wl8D8VlFT6oH2I6zij27hH/s6SZ86r1cAskAIHwVew8QSQBRAAA==
+dhash: 9b8b9592c25e9b83
+luma:
+  top: 0.3
+  bottom: 0.21
+exif:
+  camera: FUJIFILM X-T3
+  lens: TTArtisan 21mm
+  focalLength: 21
+  aperture: null
+  shutter: 1/4s
+  iso: 80
+  takenAt: null
+order: 7
+rank: 2

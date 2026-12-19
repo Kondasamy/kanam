@@ -1,0 +1,188 @@
+---
+import { getEntry, render } from 'astro:content';
+import Photo from '../../components/Photo.astro';
+import Base from '../../layouts/Base.astro';
+import { pad } from '../../lib/layout';
+import { allAlbums, exifLine, fallbackSrc, formatDate, isPortrait, label, type Photo as P } from '../../lib/photos';
+
+export async function getStaticPaths() {
+  const albums = await allAlbums();
+  return albums.map((album, i) => ({
+    params: { slug: album.id },
+    props: { album, nextAlbum: albums[(i + 1) % albums.length]!, index: i },
+  }));
+}
+
+const { album, nextAlbum, index } = Astro.props;
+const { Content } = await render(album);
+const cover = (await getEntry(album.data.cover))!.data;
+const photos = (await Promise.all(album.data.photos.map(r => getEntry(r)))).map(e => e!.data);
+const nextCover = (await getEntry(nextAlbum.data.cover))!.data;
+const rest = photos.filter(p => p.id !== cover.id);
+
+const dates = photos
+  .map(p => p.exif.takenAt)
+  .filter((d): d is string => !!d)
+  .sort();
+const made = dates.length
+  ? [formatDate(dates[0]!)?.replace(/^\d+ /, ''), formatDate(dates.at(-1)!)?.replace(/^\d+ /, '')]
+      .filter((v, i, a) => v && a.indexOf(v) === i)
+      .join(' – ')
+  : null;
+const cameras = [...new Set(photos.map(p => p.exif.camera).filter(Boolean))].join(', ');
+const lenses = [...new Set(photos.map(p => p.exif.lens).filter(Boolean))];
+
+// The sequence: wide with a side caption, a single centred frame, an offset pair, a full-bleed. Then repeat.
+type Block = { kind: 'wide' | 'single' | 'bleed'; photo: P; n: number } | { kind: 'pair'; photos: [P, P]; n: number };
+const blocks: Block[] = [];
+let n = 2;
+for (let i = 0; i < rest.length; ) {
+  const step = blocks.length % 4;
+  if (step === 2 && rest[i + 1]) {
+    blocks.push({ kind: 'pair', photos: [rest[i]!, rest[i + 1]!], n });
+    i += 2;
+    n += 2;
+  } else {
+    const kind = step === 0 ? 'wide' : step === 3 ? 'bleed' : 'single';
+    blocks.push({ kind, photo: rest[i]!, n });
+    i += 1;
+    n += 1;
+  }
+}
+const caption = (p: P) => [exifLine(p), formatDate(p.exif.takenAt), p.location].filter(Boolean).join(' · ');
+---
+
+<Base title={album.data.title} description={album.data.subtitle} image={fallbackSrc(cover)} overlay>
+  <section class="relative h-dvh min-h-[600px] overflow-hidden">
+    <Photo
+      photo={cover}
+      sizes="100vw"
+      eager
+      class="absolute inset-0 block"
+      imgClass="h-full w-full object-cover"
+      transitionName={`cover-${album.id}`}
+    />
+    <div
+      class="absolute inset-0 bg-[linear-gradient(180deg,rgb(14_13_11/.5)_0%,rgb(14_13_11/0)_30%,rgb(14_13_11/.88)_100%)]"
+      aria-hidden="true"
+    >
+    </div>
+    <div class="gutter absolute inset-x-0 bottom-[clamp(32px,6vh,72px)] flex flex-wrap items-end justify-between gap-8">
+      <div>
+        <p class="fade-up m-0 mb-4 font-mono text-[12px] tracking-[0.1em] text-accent">COLLECTION {pad(index + 1)}</p>
+        <h1 class="m-0 overflow-hidden font-display text-[clamp(64px,12vw,184px)] font-normal leading-[.88] tracking-[-0.02em]">
+          <span class="rise">{album.data.title}</span>
+        </h1>
+      </div>
+      <dl class="fade-up m-0 grid grid-cols-[auto_auto] gap-x-5 gap-y-1.5 font-mono text-[11px] leading-[1.5] text-muted [animation-delay:.4s]">
+        <dt>Frames</dt><dd class="m-0 text-ink">{pad(photos.length)}</dd>
+        {made && <><dt>Made</dt><dd class="m-0 text-ink">{made}</dd></>}
+        {cameras && <><dt>Body</dt><dd class="m-0 text-ink">{cameras}</dd></>}
+        {lenses.length > 0 && <><dt>Glass</dt><dd class="m-0 max-w-[28ch] text-ink">{lenses.join(', ')}</dd></>}
+      </dl>
+    </div>
+  </section>
+
+  <section class="gutter grid grid-cols-12 gap-x-7 py-[clamp(80px,14vh,160px)]">
+    <p class="col-span-12 m-0 mb-6 font-mono text-[12px] text-muted md:col-span-2 md:col-start-2">— Prologue</p>
+    <div class="prose-kanam col-span-12 md:col-span-7 md:col-start-4">
+      <Content />
+    </div>
+  </section>
+
+  {
+    blocks.map(b => {
+      if (b.kind === 'wide')
+        return (
+          <section class="gutter grid grid-cols-12 items-end gap-x-7 gap-y-5 py-[clamp(40px,8vh,96px)]">
+            <figure class="col-span-12 m-0 md:col-span-8" data-reveal>
+              <Photo photo={b.photo} sizes="(max-width: 767px) 100vw, 66vw" imgClass="w-full h-auto block" />
+            </figure>
+            <figcaption class="col-span-12 flex flex-col gap-3 md:col-span-4">
+              <span class="font-mono text-[12px] text-accent">{pad(b.n)}</span>
+              <span class="font-display text-[34px] leading-[1.05]">{label(b.photo)}</span>
+              <span class="font-mono text-[11px] leading-[1.7] text-muted">{caption(b.photo)}</span>
+            </figcaption>
+          </section>
+        );
+      if (b.kind === 'single')
+        return (
+          <section class="gutter flex flex-col items-center gap-5 py-[clamp(80px,14vh,180px)]">
+            <figure
+              class:list={['m-0', isPortrait(b.photo) ? 'w-[min(560px,100%)]' : 'w-[min(1100px,100%)]']}
+              data-reveal
+            >
+              <Photo photo={b.photo} sizes="(max-width: 767px) 100vw, 1100px" imgClass="w-full h-auto block" />
+            </figure>
+            <p class="m-0 text-center font-mono text-[11px] text-muted">
+              <span class="text-accent">{pad(b.n)}</span> — {label(b.photo)} · {caption(b.photo)}
+            </p>
+          </section>
+        );
+      if (b.kind === 'pair')
+        return (
+          <section class="gutter grid grid-cols-12 items-start gap-x-7 gap-y-14 py-[clamp(40px,8vh,96px)]">
+            {b.photos.map((p, k) => (
+              <figure
+                class:list={[
+                  'col-span-12 m-0 flex flex-col gap-3.5',
+                  k === 0 ? 'md:col-span-6' : 'md:col-span-5 md:col-start-8 md:mt-40',
+                ]}
+              >
+                <div data-reveal>
+                  <Photo photo={p} sizes="(max-width: 767px) 100vw, 50vw" imgClass="w-full h-auto block" />
+                </div>
+                <figcaption class="font-mono text-[11px] text-muted">
+                  <span class="text-accent">{pad(b.n + k)}</span> — {label(p)} · {caption(p)}
+                </figcaption>
+              </figure>
+            ))}
+          </section>
+        );
+      return (
+        <section class="py-[clamp(80px,14vh,180px)]">
+          <div class="relative h-[min(88vh,900px)] min-h-[420px] overflow-hidden">
+            <div class="absolute inset-x-0 -top-[10%] h-[120%]" data-parallax="0.2">
+              <Photo photo={b.photo} sizes="100vw" class="block h-full" imgClass="h-full w-full object-cover" />
+            </div>
+          </div>
+          <p class="gutter m-0 mt-4 font-mono text-[11px] text-muted">
+            <span class="text-accent">{pad(b.n)}</span> — {label(b.photo)} · {caption(b.photo)}
+          </p>
+        </section>
+      );
+    })
+  }
+
+  <a
+    href={`/collections/${nextAlbum.id}`}
+    class="gutter group mt-[clamp(80px,14vh,160px)] grid grid-cols-12 items-center gap-x-7 gap-y-8 border-t border-line py-[clamp(80px,14vh,160px)]"
+    data-cursor="Next"
+  >
+    <span class="col-span-12 flex flex-col gap-3 md:col-span-7">
+      <span class="font-mono text-[12px] tracking-[0.1em] text-accent">NEXT — COLLECTION</span>
+      <span class="font-display text-[clamp(52px,8vw,120px)] leading-[.9] transition-transform duration-700 ease-out-expo group-hover:translate-x-4">
+        {nextAlbum.data.title} →
+      </span>
+    </span>
+    <span class="col-span-12 overflow-hidden md:col-span-5">
+      <Photo
+        photo={nextCover}
+        sizes="(max-width: 767px) 100vw, 40vw"
+        alt=""
+        imgClass="aspect-[3/2] w-full object-cover grayscale-[.4] brightness-[.8] transition-all duration-700 ease-out-expo group-hover:scale-105 group-hover:grayscale-0 group-hover:brightness-100"
+        transitionName={nextAlbum.id === album.id ? undefined : `cover-${nextAlbum.id}`}
+      />
+    </span>
+  </a>
+</Base>
+
+<style is:global>
+  .prose-kanam p {
+    margin: 0 0 0.6em;
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3.2vw, 48px);
+    line-height: 1.14;
+    text-wrap: pretty;
+  }
+</style>

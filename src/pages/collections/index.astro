@@ -1,0 +1,109 @@
+---
+import { getEntry } from 'astro:content';
+import Photo from '../../components/Photo.astro';
+import Base from '../../layouts/Base.astro';
+import { pad } from '../../lib/layout';
+import { allAlbums, fallbackSrc } from '../../lib/photos';
+
+const albums = await allAlbums();
+const rows = await Promise.all(
+  albums.map(async a => {
+    const cover = (await getEntry(a.data.cover))!.data;
+    const photos = await Promise.all(a.data.photos.map(r => getEntry(r)));
+    const years = [...new Set(photos.map(p => p?.data.exif.takenAt?.slice(0, 4)).filter(Boolean))].sort();
+    const span = years.length ? (years.length > 1 ? `${years[0]}–${years.at(-1)}` : years[0]) : '';
+    return { id: a.id, data: a.data, cover, count: a.data.photos.length, span };
+  }),
+);
+---
+
+<Base title="Collections" description="Photographs gathered into series." image={rows[0] && fallbackSrc(rows[0].cover)}>
+  <section class="gutter pb-12 pt-[clamp(40px,8vh,96px)]">
+    <p class="m-0 mb-3 font-mono text-[12px] tracking-[0.08em] text-muted">{pad(rows.length)} SERIES</p>
+    <h1 class="m-0 font-display text-[clamp(72px,11vw,168px)] font-normal leading-[.85] tracking-[-0.02em]">
+      Collections<span class="italic text-accent">.</span>
+    </h1>
+  </section>
+
+  <ol class="gutter m-0 list-none p-0" data-hover-list>
+    {
+      rows.map((r, i) => (
+        <li class="border-t border-line last:border-b">
+          <a
+            href={`/collections/${r.id}`}
+            class="group grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-6 gap-y-4 py-8 md:grid-cols-[80px_minmax(0,1fr)_minmax(0,220px)_170px]"
+            data-cursor="Open"
+            data-preview={i}
+          >
+            <span class="font-mono text-[12px] text-accent">{pad(i + 1)}</span>
+            <span class="font-display text-[clamp(44px,7.5vw,120px)] leading-[.9] transition-transform duration-700 ease-out-expo group-hover:translate-x-4">
+              {r.data.title}
+            </span>
+            <span class="col-start-2 text-[14px] text-muted md:col-start-auto">{r.data.subtitle}</span>
+            <span class="col-start-2 whitespace-nowrap font-mono text-[11px] text-muted md:col-start-auto md:text-right">
+              {pad(r.count)} frames{r.span && ` · ${r.span}`}
+            </span>
+            <span class="col-span-2 md:hidden">
+              <Photo photo={r.cover} sizes="100vw" alt="" imgClass="aspect-[3/2] w-full object-cover object-[center_30%]" transitionName={`cover-${r.id}`} />
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div
+    class="pointer-events-none fixed left-0 top-0 z-40 hidden aspect-[4/5] w-[min(28vw,420px)] overflow-hidden opacity-0 transition-opacity duration-300 md:block"
+    aria-hidden="true"
+    data-hover-preview
+  >
+    {
+      rows.map((r, i) => (
+        <div class="absolute inset-0 opacity-0 transition-opacity duration-300" data-preview-img={i}>
+          <Photo photo={r.cover} sizes="420px" alt="" class="block h-full" imgClass="h-full w-full object-cover" />
+        </div>
+      ))
+    }
+  </div>
+</Base>
+
+<script>
+  import { finePointer, onLeave, reducedMotion } from '../../scripts/motion';
+
+  // A cover follows the pointer while hovering a collection title (desktop only)
+  document.addEventListener('astro:page-load', () => {
+    const list = document.querySelector<HTMLElement>('[data-hover-list]');
+    const box = document.querySelector<HTMLElement>('[data-hover-preview]');
+    if (!list || !box || !finePointer.matches) return;
+    const imgs = [...box.querySelectorAll<HTMLElement>('[data-preview-img]')];
+    let x = 0;
+    let y = 0;
+    let bx = 0;
+    let by = 0;
+    let raf = 0;
+    const ease = reducedMotion() ? 1 : 0.14;
+    const tick = () => {
+      bx += (x - bx) * ease;
+      by += (y - by) * ease;
+      box.style.transform = `translate3d(${bx + 32}px, ${by - box.offsetHeight / 2}px, 0)`;
+      raf = Math.abs(x - bx) + Math.abs(y - by) > 0.1 ? requestAnimationFrame(tick) : 0;
+    };
+    const move = (e: PointerEvent) => {
+      x = e.clientX;
+      y = e.clientY;
+      const row = (e.target as Element).closest<HTMLElement>('[data-preview]');
+      const i = row?.dataset.preview;
+      box.style.opacity = row ? '1' : '0';
+      for (const img of imgs) img.style.opacity = img.dataset.previewImg === i ? '1' : '0';
+      if (!raf) {
+        bx = x;
+        by = y;
+        raf = requestAnimationFrame(tick);
+      }
+    };
+    const leave = () => (box.style.opacity = '0');
+    list.addEventListener('pointermove', move);
+    list.addEventListener('pointerleave', leave);
+    onLeave(() => cancelAnimationFrame(raf));
+  });
+</script>

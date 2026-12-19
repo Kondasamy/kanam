@@ -1,0 +1,581 @@
+---
+import { pad, tileLayout, tileSizes } from '../lib/layout';
+import type { Item } from '../lib/photos';
+
+interface Props {
+  items: Item[];
+  total: number;
+  /** Photos in the whole archive, for the All chip. */
+  allCount: number;
+  tags: { name: string; count: number; slug: string }[];
+  active: string;
+  next: string | null;
+}
+
+const { items, total, allCount, tags, active, next } = Astro.props;
+const chips = [{ name: 'All', count: allCount, slug: 'all' }, ...tags];
+const views = ['grid', 'list', 'immersive'];
+---
+
+<section class="gutter flex flex-wrap items-end justify-between gap-8 pb-10 pt-[clamp(40px,8vh,96px)]">
+  <div>
+    <p class="m-0 mb-3 font-mono text-[12px] tracking-[0.08em] text-muted">
+      INDEX — {pad(total)} FRAMES
+    </p>
+    <h1 class="m-0 font-display text-[clamp(72px,11vw,168px)] font-normal leading-[.85] tracking-[-0.02em]">
+      Explore<span class="italic text-accent">.</span>
+    </h1>
+  </div>
+  <div class="flex flex-col items-start gap-4 md:items-end">
+    <nav aria-label="Filter by category">
+      <ul class="m-0 flex list-none flex-wrap gap-2 p-0 md:justify-end">
+        {
+          chips.map(c => (
+            <li>
+              <a
+                href={c.slug === 'all' ? '/explore' : `/explore/${c.slug}`}
+                class="glass chip"
+                aria-current={c.slug === active ? 'page' : undefined}
+                data-magnetic="0.15"
+              >
+                {c.name} <span class="font-mono text-[10px] opacity-70">{c.count}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div role="group" aria-label="Layout" class="glass flex gap-1 rounded-full p-1">
+      {
+        views.map(v => (
+          <button type="button" class="view-btn" data-view-btn={v} aria-pressed={v === 'grid' ? 'true' : 'false'}>
+            {v}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<div class="gallery-wrap" data-gallery-wrap>
+  <ul class="gallery gutter" data-gallery data-view="grid" data-next={next ?? undefined}>
+    {
+      items.map((it, i) => {
+        const l = tileLayout(i, it.width, it.height);
+        return (
+          <li
+            class="tile"
+            data-orient={l.orient}
+            style={`--span:${l.span};--offset:${l.offset}`}
+            transition:name={`tile-${it.id}`}
+          >
+            <a
+              href={it.full}
+              class="tile-link"
+              data-pswp-width={it.fullWidth}
+              data-pswp-height={it.fullHeight}
+              data-title={it.title}
+              data-exif={it.exif}
+              data-camera={it.camera}
+              data-date={it.date}
+              data-cursor="View"
+            >
+              <picture class="tile-media" style={`aspect-ratio:${it.width}/${it.height}`}>
+                <source type="image/avif" srcset={it.avif} sizes={tileSizes(l.orient)} />
+                <source type="image/webp" srcset={it.webp} sizes={tileSizes(l.orient)} />
+                <img
+                  src={it.src}
+                  alt={it.alt}
+                  width={it.width}
+                  height={it.height}
+                  loading={i < 3 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  class="ph-img"
+                  style={`background-image:url(${it.blur})`}
+                />
+              </picture>
+              <span class="tile-meta">
+                <span class="t-num">{pad(i + 1)}</span>
+                <span class="t-title">{it.title}</span>
+                <span class="t-cat">{it.tags.join(', ')}</span>
+                <span class="t-exif">{it.exif}</span>
+              </span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+  {next && <div class="h-px" data-sentinel aria-hidden="true"></div>}
+  <p class="sr-only" aria-live="polite" data-gallery-status></p>
+</div>
+
+<script is:inline>
+  // apply the remembered layout before paint, on first load and after every page swap
+  (() => {
+    const v = sessionStorage.getItem('kanam:view');
+    const g = document.querySelector('[data-gallery]');
+    if (!g || !v || !['grid', 'list', 'immersive'].includes(v)) return;
+    g.dataset.view = v;
+    for (const b of document.querySelectorAll('[data-view-btn]'))
+      b.setAttribute('aria-pressed', String(b.dataset.viewBtn === v));
+  })();
+</script>
+
+<style is:global>
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-ink);
+    transition:
+      background 0.3s,
+      color 0.3s;
+  }
+  .chip:hover,
+  .chip[aria-current='page'] {
+    background: var(--color-ink);
+    color: var(--color-ground);
+  }
+  .view-btn {
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
+    color: var(--color-muted);
+    font: 400 12px var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .view-btn[aria-pressed='true'] {
+    background: rgb(255 255 255 / 0.12);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+    color: var(--color-ink);
+  }
+
+  .gallery {
+    list-style: none;
+    margin: 0;
+    padding-top: 24px;
+    padding-bottom: 40px;
+  }
+  .tile-link {
+    color: inherit;
+    display: block;
+  }
+  .tile-media {
+    display: block;
+    overflow: hidden;
+    background: var(--color-ground-2);
+  }
+  .tile-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s var(--ease-out-expo);
+  }
+  .tile-link:hover .tile-media img {
+    transform: scale(1.04);
+  }
+  .t-num,
+  .t-cat,
+  .t-exif {
+    font: 400 11px/1.6 var(--font-mono);
+    color: var(--color-muted);
+  }
+  .t-num {
+    color: var(--color-accent);
+  }
+  .t-title {
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1.1;
+  }
+
+  /* grid: an asymmetric 12-column hang */
+  .gallery[data-view='grid'] {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    column-gap: clamp(12px, 2vw, 28px);
+    row-gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+  .gallery[data-view='grid'] .tile {
+    grid-column: span var(--span);
+    margin-top: var(--offset);
+  }
+  .gallery[data-view='grid'] .tile-meta {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    padding-top: 12px;
+  }
+  .gallery[data-view='grid'] .t-title {
+    flex: 1;
+  }
+  .gallery[data-view='grid'] .t-exif {
+    display: none;
+  }
+
+  /* list: an index of rows */
+  .gallery[data-view='list'] .tile {
+    border-top: 1px solid var(--color-line);
+  }
+  .gallery[data-view='list'] .tile-link {
+    display: grid;
+    grid-template-columns: 48px 160px minmax(0, 1fr) 140px minmax(0, 1.1fr);
+    gap: 24px;
+    align-items: center;
+    padding: 16px 0;
+  }
+  .gallery[data-view='list'] .tile-meta {
+    display: contents;
+  }
+  .gallery[data-view='list'] .t-num {
+    order: -1;
+  }
+  .gallery[data-view='list'] .tile-media {
+    aspect-ratio: 3 / 2 !important;
+  }
+  .gallery[data-view='list'] .t-title {
+    font-size: clamp(22px, 2.4vw, 34px);
+  }
+  .gallery[data-view='list'] .tile-link:hover {
+    background: rgb(237 230 218 / 0.04);
+  }
+
+  /* immersive: one long horizontal wall */
+  .gallery[data-view='immersive'] {
+    display: flex;
+    gap: clamp(16px, 3vw, 48px);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    padding-bottom: 32px;
+  }
+  .gallery[data-view='immersive'] .tile {
+    flex: 0 0 auto;
+    scroll-snap-align: center;
+  }
+  .gallery[data-view='immersive'] .tile-media {
+    height: min(68vh, 720px);
+    min-height: 360px;
+    width: auto;
+  }
+  .gallery[data-view='immersive'] .tile-meta {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    padding-top: 16px;
+  }
+  .gallery[data-view='immersive'] .t-cat,
+  .gallery[data-view='immersive'] .t-exif {
+    display: none;
+  }
+  .gallery[data-view='immersive'] .t-title {
+    font-size: 28px;
+  }
+
+  @media (max-width: 767px) {
+    .gallery[data-view='grid'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .gallery[data-view='grid'] .tile {
+      grid-column: span 2;
+      margin-top: 0;
+    }
+    .gallery[data-view='grid'] .tile[data-orient='p'] {
+      grid-column: span 1;
+    }
+    .gallery[data-view='grid'] .tile[data-orient='p'] .t-cat {
+      display: none;
+    }
+    .gallery[data-view='list'] .tile-link {
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: 16px;
+    }
+    .gallery[data-view='list'] .t-num,
+    .gallery[data-view='list'] .t-cat,
+    .gallery[data-view='list'] .t-exif {
+      display: none;
+    }
+    .gallery[data-view='immersive'] .tile-media {
+      height: 62vh;
+      min-height: 0;
+    }
+  }
+
+  /* PhotoSwipe, in the house colours */
+  .pswp {
+    --pswp-bg: #0a0908;
+    --pswp-icon-color: var(--color-ink);
+    --pswp-icon-color-secondary: var(--color-ground);
+    --pswp-icon-stroke-color: var(--color-ground);
+    --pswp-placeholder-bg: var(--color-ground-2);
+  }
+  .pswp__caption {
+    position: absolute;
+    left: clamp(16px, 4vw, 56px);
+    bottom: 24px;
+    padding: 14px 20px;
+    border-radius: 18px;
+    max-width: min(560px, calc(100% - 32px));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: none;
+  }
+  .pswp__caption:has(.c-title:empty) {
+    display: none;
+  }
+  .pswp .pswp__button.glass {
+    width: 48px;
+    height: 48px;
+    margin: 12px 8px 0 0;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    opacity: 1;
+  }
+  .pswp .pswp__button.glass .pswp__icn {
+    position: static;
+    margin: 0;
+    width: 24px;
+    height: 24px;
+  }
+  .pswp .pswp__button--arrow.glass {
+    margin: -24px 0 0;
+  }
+  .pswp .pswp__button--arrow--prev.glass {
+    left: 16px;
+  }
+  .pswp .pswp__button--arrow--next.glass {
+    right: 16px;
+  }
+  .pswp__caption .c-title {
+    font-family: var(--font-display);
+    font-size: clamp(26px, 3vw, 38px);
+    line-height: 1.05;
+    color: var(--color-ink);
+  }
+  .pswp__caption .c-exif {
+    font: 400 11px/1.6 var(--font-mono);
+    color: var(--color-muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tile-media img {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import PhotoSwipeLightbox from 'photoswipe/lightbox';
+  import { pad, tileLayout, tileSizes } from '../lib/layout';
+  import type { Item } from '../lib/photos';
+  import { loadGsap, onLeave, reducedMotion } from '../scripts/motion';
+
+  type Page = { items: Item[]; start: number; next: string | null };
+
+  function makeTile(it: Item, index: number) {
+    const l = tileLayout(index, it.width, it.height);
+    const li = document.createElement('li');
+    li.className = 'tile';
+    li.dataset.orient = l.orient;
+    li.style.cssText = `--span:${l.span};--offset:${l.offset}`;
+    const a = document.createElement('a');
+    a.className = 'tile-link';
+    a.href = it.full;
+    Object.assign(a.dataset, {
+      pswpWidth: String(it.fullWidth),
+      pswpHeight: String(it.fullHeight),
+      title: it.title,
+      exif: it.exif,
+      camera: it.camera,
+      date: it.date,
+      cursor: 'View',
+    });
+    const pic = document.createElement('picture');
+    pic.className = 'tile-media';
+    pic.style.aspectRatio = `${it.width}/${it.height}`;
+    for (const [type, set] of [
+      ['image/avif', it.avif],
+      ['image/webp', it.webp],
+    ] as const) {
+      const s = document.createElement('source');
+      s.type = type;
+      s.srcset = set;
+      s.sizes = tileSizes(l.orient);
+      pic.append(s);
+    }
+    const img = document.createElement('img');
+    Object.assign(img, { src: it.src, alt: it.alt, width: it.width, height: it.height, loading: 'lazy', decoding: 'async' });
+    img.className = 'ph-img';
+    img.style.backgroundImage = `url(${it.blur})`;
+    pic.append(img);
+    const meta = document.createElement('span');
+    meta.className = 'tile-meta';
+    for (const [cls, text] of [
+      ['t-num', pad(index + 1)],
+      ['t-title', it.title],
+      ['t-cat', it.tags.join(', ')],
+      ['t-exif', it.exif],
+    ]) {
+      const s = document.createElement('span');
+      s.className = cls!;
+      s.textContent = text!;
+      meta.append(s);
+    }
+    a.append(pic, meta);
+    li.append(a);
+    return li;
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const gallery = document.querySelector<HTMLElement>('[data-gallery]');
+    if (!gallery) return;
+    const status = document.querySelector('[data-gallery-status]')!;
+
+    // Layout switch, animated with GSAP Flip between the three arrangements of the same tiles
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-view-btn]')];
+    let wanted = gallery.dataset.view;
+    for (const b of buttons) {
+      b.addEventListener('click', async () => {
+        const view = b.dataset.viewBtn!;
+        if (wanted === view) return;
+        wanted = view;
+        const apply = () => {
+          gallery.dataset.view = view;
+          for (const o of buttons) o.setAttribute('aria-pressed', String(o === b));
+          sessionStorage.setItem('kanam:view', view);
+          watch();
+        };
+        if (reducedMotion()) return apply();
+        const { gsap } = await loadGsap();
+        const { Flip } = await import('gsap/Flip');
+        gsap.registerPlugin(Flip);
+        // a later click won while GSAP was loading
+        if (wanted !== view) return;
+        const visible = [...gallery.querySelectorAll<HTMLElement>('.tile')].slice(0, 40);
+        const state = Flip.getState(visible.flatMap(t => [t, t.querySelector('.tile-media')!]));
+        apply();
+        Flip.from(state, { duration: 0.9, ease: 'expo.inOut', stagger: 0.012, nested: true, prune: true });
+      });
+    }
+
+    // Immersive view: a vertical wheel scrolls the wall sideways
+    const onWheel = (e: WheelEvent) => {
+      if (gallery.dataset.view !== 'immersive' || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const max = gallery.scrollWidth - gallery.clientWidth;
+      const atEdge = (e.deltaY < 0 && gallery.scrollLeft <= 0) || (e.deltaY > 0 && gallery.scrollLeft >= max - 1);
+      if (atEdge) return;
+      e.preventDefault();
+      e.stopPropagation();
+      gallery.scrollLeft += e.deltaY;
+    };
+    gallery.addEventListener('wheel', onWheel, { passive: false });
+
+    // More photos arrive page by page as the visitor nears the end
+    const sentinel = document.querySelector('[data-sentinel]');
+    let loading = false;
+    // The observer only fires on a change, so after every page and view switch watch afresh: the sentinel
+    // below the grid, or in the sideways immersive wall the last tile (the sentinel never moves away there).
+    const watch = () => {
+      io.disconnect();
+      if (!gallery.dataset.next) return;
+      const end = gallery.dataset.view === 'immersive' ? gallery.lastElementChild : sentinel;
+      if (end) io.observe(end);
+    };
+    // after a failed page, wait a few seconds and for the visitor to scroll before trying again
+    let retry = 0;
+    const retryOnScroll = () => addEventListener('scroll', watch, { capture: true, once: true });
+    const io = new IntersectionObserver(
+      async entries => {
+        if (!entries.some(e => e.isIntersecting) || loading || !gallery.dataset.next) return;
+        loading = true;
+        let failed = false;
+        try {
+          const res = await fetch(gallery.dataset.next);
+          if (!res.ok) throw new Error(String(res.status));
+          const page: Page = await res.json();
+          gallery.append(...page.items.map((it: Item, k: number) => makeTile(it, page.start + k)));
+          status.textContent = `${page.items.length} more photographs loaded`;
+          if (page.next) gallery.dataset.next = page.next;
+          else delete gallery.dataset.next;
+        } catch {
+          failed = true;
+          status.textContent = 'More photographs could not be loaded. Scroll again to retry.';
+        } finally {
+          loading = false;
+          if (failed) {
+            io.disconnect();
+            retry = window.setTimeout(retryOnScroll, 3000);
+          } else watch();
+        }
+      },
+      { rootMargin: '1200px' },
+    );
+    watch();
+
+    // Fullscreen lightbox: swipe, pinch and wheel zoom, keyboard, with the EXIF as its caption
+    const lightbox = new PhotoSwipeLightbox({
+      gallery: gallery,
+      children: 'a.tile-link',
+      pswpModule: () => Promise.all([import('photoswipe'), import('photoswipe/style.css')]).then(([m]) => m),
+      bgOpacity: 0.97,
+      wheelToZoom: true,
+      padding: { top: 56, bottom: 120, left: 16, right: 16 },
+      showHideAnimationType: reducedMotion() ? 'none' : 'zoom',
+      closeTitle: 'Close (Esc)',
+      arrowPrevTitle: 'Previous',
+      arrowNextTitle: 'Next',
+    });
+    lightbox.on('uiRegister', () => {
+      lightbox.pswp?.ui?.registerElement({
+        name: 'caption',
+        order: 9,
+        isButton: false,
+        appendTo: 'root',
+        onInit: (el, pswp) => {
+          el.classList.add('glass');
+          el.setAttribute('aria-live', 'polite');
+          const update = () => {
+            const d = (pswp.currSlide?.data.element as HTMLElement | undefined)?.dataset ?? {};
+            el.replaceChildren();
+            const t = document.createElement('span');
+            t.className = 'c-title';
+            t.textContent = d.title ?? '';
+            const x = document.createElement('span');
+            x.className = 'c-exif';
+            x.textContent = [d.camera, d.exif, d.date].filter(Boolean).join(' · ');
+            el.append(t, x);
+          };
+          pswp.on('change', update);
+          update();
+        },
+      });
+    });
+    // PhotoSwipe builds its own buttons; give them the same glass as the rest of the site
+    lightbox.on('afterInit', () => {
+      for (const b of lightbox.pswp?.element?.querySelectorAll('.pswp__button') ?? []) b.classList.add('glass');
+    });
+    lightbox.init();
+
+    onLeave(() => {
+      io.disconnect();
+      clearTimeout(retry);
+      removeEventListener('scroll', watch, { capture: true });
+      gallery.removeEventListener('wheel', onWheel);
+      lightbox.destroy();
+    });
+  });
+</script>

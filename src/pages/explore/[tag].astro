@@ -1,0 +1,22 @@
+---
+import Gallery from '../../components/Gallery.astro';
+import Base from '../../layouts/Base.astro';
+import { allPhotos, allTags, fallbackSrc, PAGE_SIZE, toItem } from '../../lib/photos';
+
+export async function getStaticPaths() {
+  const tags = await allTags();
+  return tags.map(t => ({ params: { tag: t.slug }, props: { name: t.name } }));
+}
+
+const { tag } = Astro.params;
+const { name } = Astro.props;
+const everything = await allPhotos();
+const photos = everything.filter(p => p.tags.includes(name));
+const tags = await allTags();
+const items = photos.slice(0, PAGE_SIZE).map(toItem);
+const next = photos.length > PAGE_SIZE ? `/explore/data/${tag}/2.json` : null;
+---
+
+<Base title={`${name} — Explore`} description={`Photographs in ${name}.`} image={photos[0] && fallbackSrc(photos[0])}>
+  <Gallery items={items} total={photos.length} allCount={everything.length} tags={tags} active={tag} next={next} />
+</Base>

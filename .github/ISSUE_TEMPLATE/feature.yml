@@ -1,0 +1,11 @@
+name: Idea
+description: Something that would make KANAM better for your own portfolio
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you'd like
+      description: The problem first, then the change you have in mind.
+    validations:
+      required: true

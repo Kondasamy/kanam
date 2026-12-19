@@ -1,0 +1,106 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import site from '../../site.config';
+import Photo from '../components/Photo.astro';
+import Base from '../layouts/Base.astro';
+import Signature from '../components/Signature.astro';
+import { allPhotos, fallbackSrc, label } from '../lib/photos';
+
+const photos = await allPhotos();
+const lead = (await getEntry('photos', 'eb64332398c5'))?.data ?? photos[0]!;
+// a wide frame for the closing full-bleed; falls back to the first landscape photo
+const second = (await getEntry('photos', '049cb43c9143'))?.data ?? photos.find(p => p.width > p.height) ?? lead;
+const albums = await getCollection('collections');
+const cameras = [...new Set(photos.map(p => p.exif.camera).filter(Boolean))];
+const lenses = [...new Set(photos.map(p => p.exif.lens).filter(Boolean))].sort();
+const years = photos
+  .map(p => p.exif.takenAt?.slice(0, 4))
+  .filter((y): y is string => !!y)
+  .sort();
+---
+
+<Base title="About" description={`About ${site.photographer.name} and ${site.brand}.`} image={fallbackSrc(lead)}>
+  <section class="gutter grid grid-cols-12 gap-x-7 gap-y-10 pb-[clamp(64px,10vh,120px)] pt-[clamp(40px,8vh,96px)]">
+    <div class="col-span-12 md:col-span-7">
+      <p class="m-0 mb-4 font-mono text-[12px] tracking-[0.08em] text-muted">ABOUT</p>
+      <h1 class="m-0 font-display text-[clamp(56px,8.5vw,136px)] font-normal leading-[.9] tracking-[-0.02em]">
+        A moment is <span class="italic text-accent">all</span> a photograph ever holds.
+      </h1>
+    </div>
+    <div class="col-span-12 self-end md:col-span-4 md:col-start-9">
+      <div data-reveal>
+        <Photo photo={lead} sizes="(max-width: 767px) 100vw, 33vw" imgClass="w-full h-auto block" />
+      </div>
+      <p class="m-0 mt-3 font-mono text-[11px] text-muted">{label(lead)}{lead.exif.takenAt && `, ${lead.exif.takenAt.slice(0, 4)}`}</p>
+    </div>
+  </section>
+
+  <section class="gutter grid grid-cols-12 gap-x-7 gap-y-10">
+    <div class="col-span-12 flex flex-col gap-6 text-[clamp(17px,1.35vw,20px)] leading-[1.65] text-ink-2 md:col-span-6 md:col-start-2">
+      <p class="m-0">
+        <span class="font-display text-[1.6em] leading-none text-ink">{site.brand}</span>
+        {site.brandNative && (
+          <>
+            {' '}(<span lang={site.brandNative.lang} class="font-native">{site.brandNative.text}</span>) is Tamil for
+            {' '}<em>{site.brandNative.meaning}</em>: the fraction of a second a shutter stays open, and everything that
+            happened to be in front of it.
+          </>
+        )}
+      </p>
+      <p class="m-0">
+        I'm {site.photographer.name}, and these are photographs I make when I'm not at my day job as an engineering leader.
+        I walk with a camera: streets after the rain, people at work and at rest, and old stones that are still standing.
+      </p>
+      <p class="m-0">
+        I photograph strangers only with a yes, keep the edits honest, and let the frames speak more than the captions do.
+        The camera and lens for every photograph sit beside it, for anyone curious how it was made.
+      </p>
+      <p class="m-0">
+        This site is open source. If you'd like one like it for your own photographs,{' '}
+        {site.sourceUrl ? <a href={site.sourceUrl} class="text-ink underline decoration-accent underline-offset-4 hover:text-accent">take the code</a> : 'take the code'}.
+      </p>
+      <Signature width={200} class="mt-4 h-auto w-[160px] opacity-90" />
+    </div>
+
+    <aside class="col-span-12 md:col-span-3 md:col-start-10">
+      <dl class="m-0 grid gap-6 font-mono text-[11px] leading-[1.7]">
+        <div>
+          <dt class="tracking-[0.08em] text-muted">IN THE ARCHIVE</dt>
+          <dd class="m-0 text-ink">{photos.length} photographs · {albums.length} collections</dd>
+        </div>
+        {years.length > 0 && (
+          <div>
+            <dt class="tracking-[0.08em] text-muted">YEARS</dt>
+            <dd class="m-0 text-ink">{years[0]}–{years.at(-1)}</dd>
+          </div>
+        )}
+        {cameras.length > 0 && (
+          <div>
+            <dt class="tracking-[0.08em] text-muted">CAMERA</dt>
+            <dd class="m-0 text-ink">{cameras.join(', ')}</dd>
+          </div>
+        )}
+        {lenses.length > 0 && (
+          <div>
+            <dt class="tracking-[0.08em] text-muted">GLASS</dt>
+            <dd class="m-0 text-ink">{lenses.map(l => <span class="block">{l}</span>)}</dd>
+          </div>
+        )}
+        <div>
+          <dt class="tracking-[0.08em] text-muted">ELSEWHERE</dt>
+          <dd class="m-0">
+            <a href={site.photographer.website} class="text-ink hover:text-accent">{new URL(site.photographer.website).host}</a>
+          </dd>
+        </div>
+      </dl>
+    </aside>
+  </section>
+
+  <section class="mt-[clamp(80px,14vh,160px)]">
+    <div class="relative h-[min(80vh,860px)] min-h-[420px] overflow-hidden">
+      <div class="absolute inset-x-0 -top-[10%] h-[120%]" data-parallax="0.2">
+        <Photo photo={second} sizes="100vw" class="block h-full" imgClass="h-full w-full object-cover" />
+      </div>
+    </div>
+  </section>
+</Base>

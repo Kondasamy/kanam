@@ -1,0 +1,55 @@
+{
+  "name": "kanam",
+  "private": true,
+  "description": "KANAM — an open-source, cinematic photography portfolio template built with Astro.",
+  "license": "MIT",
+  "homepage": "https://kanam.kondasamy.com",
+  "author": "Kondasamy Jayaraman (https://kondasamy.com)",
+  "type": "module",
+  "packageManager": "pnpm@11.22.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "biome ci .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "photos": "node --env-file-if-exists=.env scripts/photos.mjs",
+    "content": "node --env-file-if-exists=.env scripts/content.mjs",
+    "content:example": "mkdir -p src/content && cp -R examples/content/. src/content/",
+    "icons": "node scripts/icons.mjs",
+    "deploy": "astro build && wrangler deploy"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.8",
+    "@fontsource-variable/inter-tight": "5.3.1",
+    "@fontsource/instrument-serif": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@fontsource/noto-serif-tamil": "5.3.1",
+    "astro": "7.5.2",
+    "gsap": "3.15.1",
+    "lenis": "1.3.32",
+    "photoswipe": "5.4.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.12",
+    "aws4fetch": "1.0.20",
+    "exifr": "7.1.3",
+    "sharp": "0.35.6",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "wrangler": "4.176.0",
+    "yaml": "2.9.1"
+  }
+}

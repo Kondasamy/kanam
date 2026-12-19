@@ -1,0 +1,33 @@
+---
+import site from '../../site.config';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Contact" description={`Get in touch with ${site.photographer.name}.`}>
+  <section class="gutter flex min-h-[70dvh] flex-col justify-center gap-12 pt-[clamp(40px,8vh,96px)]">
+    <p class="m-0 font-mono text-[12px] tracking-[0.08em] text-muted">CONTACT</p>
+    <h1 class="m-0 max-w-[14ch] font-display text-[clamp(48px,7vw,112px)] font-normal leading-[.95] tracking-[-0.02em]">
+      Prints, licensing, or just a hello.
+    </h1>
+    <a
+      href={`mailto:${site.email}`}
+      class="group w-fit font-display text-[clamp(36px,6.5vw,104px)] italic leading-none text-accent"
+      data-magnetic="0.12"
+      data-cursor="Write"
+    >
+      {site.email}
+      <span class="block h-px origin-left scale-x-0 bg-accent transition-transform duration-700 ease-out-expo group-hover:scale-x-100"></span>
+    </a>
+    <ul class="m-0 flex list-none flex-wrap gap-x-10 gap-y-4 p-0 text-[12px] uppercase tracking-[0.16em]">
+      {
+        site.socials.map(s => (
+          <li>
+            <a href={s.url} rel="me noopener" target="_blank" class="inline-block py-2 hover:text-accent" data-magnetic>
+              {s.label} ↗
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>

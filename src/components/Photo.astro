@@ -1,0 +1,34 @@
+---
+import { altText, fallbackSrc, type Photo, srcset } from '../lib/photos';
+
+interface Props {
+  photo: Photo;
+  /** The `sizes` attribute: how wide the photo renders at each breakpoint. */
+  sizes: string;
+  eager?: boolean;
+  class?: string;
+  imgClass?: string;
+  /** Decorative uses (a repeated thumbnail) pass an empty alt. */
+  alt?: string;
+  transitionName?: string;
+}
+
+const { photo, sizes, eager = false, class: cls, imgClass, alt, transitionName } = Astro.props;
+---
+
+<picture class={cls}>
+  <source type="image/avif" srcset={srcset(photo, 'avif')} sizes={sizes} />
+  <source type="image/webp" srcset={srcset(photo, 'webp')} sizes={sizes} />
+  <img
+    src={fallbackSrc(photo)}
+    alt={alt ?? altText(photo)}
+    width={photo.width}
+    height={photo.height}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+    decoding={eager ? 'sync' : 'async'}
+    class:list={['ph-img', imgClass]}
+    style={`background-image: url(${photo.blur})`}
+    transition:name={transitionName}
+  />
+</picture>

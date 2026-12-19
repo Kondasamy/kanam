@@ -1,0 +1,25 @@
+name: Bug report
+description: Something in the site or in pnpm photos doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: A page URL, or the `pnpm photos` command you ran.
+  - type: input
+    id: env
+    attributes:
+      label: Browser / OS / Node version
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or console errors
+      render: text

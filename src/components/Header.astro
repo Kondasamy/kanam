@@ -1,0 +1,53 @@
+---
+import site from '../../site.config';
+import Mark from './Mark.astro';
+
+interface Props {
+  overlay?: boolean;
+}
+const { overlay = false } = Astro.props;
+const links = [
+  { href: '/explore', label: 'Explore' },
+  { href: '/collections', label: 'Collections' },
+  { href: '/about', label: 'About' },
+  { href: '/contact', label: 'Contact' },
+];
+const path = Astro.url.pathname.replace(/\.html$/, '');
+const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+const [first, ...rest] = [...site.brand];
+---
+
+<header
+  class:list={[
+    'gutter z-50 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4 md:py-5',
+    overlay ? 'on-photo absolute inset-x-0 top-0' : 'sticky top-0',
+  ]}
+>
+  <a
+    href="/"
+    class="glass flex items-center gap-2.5 rounded-full py-2 pl-2.5 pr-5 font-display text-[26px] leading-none tracking-[0.04em] text-ink hover:text-accent"
+    data-magnetic
+  >
+    <Mark class="size-[30px] text-ink" />
+    <span>{first}<span class="italic">{rest.join('').toLowerCase()}</span></span>
+    <span class="sr-only">— home</span>
+  </a>
+  <nav aria-label="Primary" class="w-full sm:w-auto">
+    <ul class="glass flex justify-between gap-x-[clamp(0px,1.6vw,20px)] rounded-full px-[clamp(2px,1.5vw,12px)] text-[clamp(10px,2.9vw,11px)] uppercase tracking-[clamp(0.03em,0.6vw,0.1em)] md:text-[12px] md:tracking-[0.16em]">
+      {
+        links.map(l => (
+          <li>
+            <a
+              href={l.href}
+              aria-current={isCurrent(l.href) ? 'page' : undefined}
+              class:list={['inline-block px-[clamp(4px,1.6vw,8px)] py-3 hover:text-accent', isCurrent(l.href) ? 'text-accent' : 'text-ink']}
+              data-magnetic
+            >
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>

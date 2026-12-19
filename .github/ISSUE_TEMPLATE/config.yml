@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Setting up your own copy
+    url: https://github.com/Kondasamy/kanam/blob/main/docs/cloudflare.md
+    about: The step-by-step guide to Cloudflare, R2 and your own domain.

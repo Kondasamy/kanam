@@ -1,0 +1,30 @@
+id: fef998413cde
+source: DSCF0930-2.jpg
+title: Sun over the pier
+alt: The sun forms a starburst above a silhouetted pier, casting a bright reflection across calm blue water.
+tags:
+  - Places
+location: ""
+featured: true
+base: https://img.kanam.kondasamy.com/photos/fef998413cde
+width: 1080
+height: 720
+widths:
+  - 640
+  - 1024
+  - 1080
+blur: data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADQAwCdASoYABAAPu1iqk2ppaQiMAgBMB2JZACdACG7QqeIj97lsgAA/uvi0kgRHuFogP/ighMvc7pYD5eZkleVESx7raMIo/vAn43CemdcDZXBpH+a8/idTAHKamH2pyaxTY/3OogPwAAA
+dhash: "0707070707051901"
+luma:
+  top: 0.24
+  bottom: 0.1
+exif:
+  camera: FUJIFILM X-T3
+  lens: Auto Rikenon 55mm f/1.4
+  focalLength: 50
+  aperture: null
+  shutter: 1/250s
+  iso: 80
+  takenAt: 2020-07-10
+order: 2
+rank: 14

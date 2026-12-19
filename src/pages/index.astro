@@ -1,0 +1,350 @@
+---
+import { getEntry } from 'astro:content';
+import site from '../../site.config';
+import Photo from '../components/Photo.astro';
+import Base from '../layouts/Base.astro';
+import { pad } from '../lib/layout';
+import { allAlbums, exifCaption, fallbackSrc, featuredPhotos, label, srcset } from '../lib/photos';
+
+const slides = await featuredPhotos();
+const first = slides[0]!;
+const albums = await allAlbums();
+const covers = await Promise.all(albums.map(a => getEntry(a.data.cover)));
+const letters = [...site.brand];
+---
+
+<Base overlay image={fallbackSrc(first)}>
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    type="image/avif"
+    imagesrcset={srcset(first, 'avif')}
+    imagesizes="100vw"
+    fetchpriority="high"
+  />
+
+  <section
+    class="relative h-dvh min-h-[600px] overflow-hidden"
+    aria-roledescription="carousel"
+    aria-label="Selected photographs"
+    data-slideshow
+  >
+    {
+      slides.map((p, i) => (
+        <div
+          class:list={['slide absolute inset-0', i === 0 ? 'is-active' : 'is-waiting']}
+          role="group"
+          aria-roledescription="slide"
+          aria-label={`${i + 1} of ${slides.length}: ${label(p)}`}
+          aria-hidden={i === 0 ? undefined : 'true'}
+          data-title={label(p)}
+          data-exif={exifCaption(p)}
+          style={`--lt:${p.luma?.top ?? 0.6};--lb:${p.luma?.bottom ?? 0.6}`}
+        >
+          <Photo photo={p} sizes="100vw" eager={i === 0} class="block h-full" imgClass="h-full w-full object-cover" />
+          <div class="slide-scrim" aria-hidden="true"></div>
+        </div>
+      ))
+    }
+
+    <button
+      type="button"
+      class="absolute inset-0 z-[1] hidden md:block"
+      aria-label="Next photograph"
+      tabindex="-1"
+      data-cursor="Next"
+      data-next></button>
+
+    <div
+      class="on-photo gutter absolute inset-x-0 bottom-[clamp(24px,5vh,56px)] z-[2] flex flex-wrap items-end justify-between gap-8 pointer-events-none"
+    >
+      <div class="flex min-w-0 flex-col gap-3.5">
+        {
+          site.brandNative && (
+            <p class="fade-up m-0 text-[20px] [animation-delay:.4s]">
+              <span lang={site.brandNative.lang} class="font-native font-semibold text-accent-bright">
+                {site.brandNative.text}
+              </span>
+              <span class="font-display italic text-ink-2"> — {site.brandNative.meaning}</span>
+            </p>
+          )
+        }
+        <h1
+          class="m-0 overflow-hidden pb-[.04em] font-display text-[clamp(88px,17vw,264px)] font-normal leading-[.82] tracking-[-0.02em]"
+          aria-label={site.brand}
+        >
+          {
+            letters.map((l, i) => (
+              <span class="rise" style={`animation-delay:${0.05 + i * 0.08}s`} aria-hidden="true">
+                {l}
+              </span>
+            ))
+          }
+        </h1>
+        <p class="m-0 max-w-[30ch] text-[clamp(16px,1.4vw,20px)] text-ink-2">
+          {site.tagline}
+        </p>
+      </div>
+
+      <div class="fade-up pointer-events-auto flex w-[min(340px,100%)] flex-col gap-4 [animation-delay:.5s]">
+        <p class="m-0 flex items-baseline gap-3 font-mono text-[12px] text-muted">
+          <span class="text-ink" data-num>01</span><span>/ {pad(slides.length)}</span>
+          <span class="sr-only" aria-live="polite" data-live></span>
+        </p>
+        <p class="m-0 font-display text-[30px] leading-[1.05]" data-caption-title>{label(first)}</p>
+        <p class="m-0 min-h-[3.4em] font-mono text-[11px] leading-[1.7] tracking-[0.02em] text-muted" data-caption-exif>
+          {exifCaption(first)}
+        </p>
+        <div class="h-px overflow-hidden bg-[rgb(237_230_218/.2)]" aria-hidden="true">
+          <div class="progress h-px origin-left bg-ink" data-progress></div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" class="glass round-btn" aria-label="Previous photograph" data-prev data-magnetic>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              ><path d="M15 5l-7 7 7 7"></path></svg
+            >
+          </button>
+          <button type="button" class="glass round-btn" aria-label="Next photograph" data-next data-magnetic>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              ><path d="M9 5l7 7-7 7"></path></svg
+            >
+          </button>
+          <button type="button" class="glass round-btn" aria-label="Pause slideshow" aria-pressed="false" data-pause data-magnetic>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              ><path class="i-pause" d="M9 5v14M15 5v14"></path><path class="i-play" d="M8 5l11 7-11 7z"></path></svg
+            >
+          </button>
+          <a href="/explore" class="glass pill ml-auto" data-magnetic="0.2">Enter the gallery</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gutter pt-[clamp(80px,14vh,160px)]" aria-labelledby="collections-heading">
+    <div class="mb-10 flex flex-wrap items-baseline justify-between gap-4">
+      <h2 id="collections-heading" class="m-0 font-mono text-[12px] font-normal tracking-[0.1em] text-muted">
+        COLLECTIONS — {pad(albums.length)}
+      </h2>
+      <a href="/collections" class="text-[12px] uppercase tracking-[0.16em] hover:text-accent">All collections →</a>
+    </div>
+    <ol class="m-0 list-none p-0">
+      {
+        albums.map((a, i) => (
+          <li class="border-t border-line">
+            <a
+              href={`/collections/${a.id}`}
+              class="group grid grid-cols-[48px_minmax(0,1fr)_auto] items-center gap-6 py-6 md:grid-cols-[80px_minmax(0,1fr)_200px_auto]"
+              data-cursor="View"
+            >
+              <span class="font-mono text-[12px] text-accent">{pad(i + 1)}</span>
+              <span class="font-display text-[clamp(36px,6vw,88px)] leading-[.95] transition-transform duration-700 ease-out-expo group-hover:translate-x-3">
+                {a.data.title}
+              </span>
+              <span class="hidden text-[13px] text-muted md:block">{a.data.subtitle}</span>
+              <span class="w-[clamp(72px,10vw,140px)] overflow-hidden">
+                {covers[i] && (
+                  <Photo
+                    photo={covers[i].data}
+                    sizes="140px"
+                    alt=""
+                    imgClass="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out-expo group-hover:scale-110"
+                  />
+                )}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</Base>
+
+<style is:global>
+  .slide {
+    opacity: 0;
+    transition: opacity 1.6s ease;
+  }
+  .slide img {
+    transform: scale(1);
+    transition: transform 7s ease-out;
+  }
+  .slide.is-active {
+    opacity: 1;
+  }
+  /* Shade only as much as each photo needs: a bright sky or street gets a deeper, taller scrim behind the nav and captions. */
+  .slide-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgb(14 13 11 / calc(0.3 + var(--lt) * 0.6)) 0%,
+      rgb(14 13 11 / 0) calc(16% + var(--lt) * 16%),
+      rgb(14 13 11 / 0) calc(52% - var(--lb) * 24%),
+      rgb(14 13 11 / calc(0.62 + var(--lb) * 0.5)) 100%
+    );
+  }
+  /* Hidden slides would still download at full width and compete with the first photo; they wait until the page is idle. */
+  .slide.is-waiting {
+    content-visibility: hidden;
+  }
+  .slide.is-active img {
+    transform: scale(1.06);
+  }
+  [data-pause] .i-play,
+  [data-pause][aria-pressed='true'] .i-pause {
+    display: none;
+  }
+  [data-pause][aria-pressed='true'] .i-play {
+    display: inline;
+  }
+  .progress {
+    transform: scaleX(0);
+  }
+  .progress.is-running {
+    transition: transform var(--slide-ms, 6000ms) linear;
+    transform: scaleX(1);
+  }
+  .round-btn {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+  .round-btn:hover,
+  .round-btn[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-ground);
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+  }
+  .pill:hover {
+    background: var(--color-ink);
+    color: var(--color-ground);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slide,
+    .slide img {
+      transition: none;
+    }
+    .slide.is-active img {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  import { pad } from '../lib/layout';
+  import { onLeave, reducedMotion } from '../scripts/motion';
+
+  const SLIDE_MS = 6000;
+
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-slideshow]');
+    if (!root) return;
+    const slides = [...root.querySelectorAll<HTMLElement>('.slide')];
+    const num = root.querySelector('[data-num]')!;
+    const live = root.querySelector('[data-live]')!;
+    const title = root.querySelector('[data-caption-title]')!;
+    const exif = root.querySelector('[data-caption-exif]')!;
+    const bar = root.querySelector<HTMLElement>('[data-progress]')!;
+    const pause = root.querySelector<HTMLButtonElement>('[data-pause]')!;
+    let i = 0;
+    let timer = 0;
+    let paused = reducedMotion();
+    // keyboard focus inside the slideshow holds it still, so controls and captions don't change under the reader
+    let held = false;
+    root.style.setProperty('--slide-ms', `${SLIDE_MS}ms`);
+    const wake = () => {
+      for (const s of slides) s.classList.remove('is-waiting');
+    };
+    // Safari before 18.2 has no requestIdleCallback
+    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(wake, { timeout: 2000 }) : setTimeout(wake, 200));
+    if (document.readyState === 'complete') idle();
+    else addEventListener('load', idle, { once: true });
+
+    const restartBar = () => {
+      bar.classList.remove('is-running');
+      if (paused || held) return;
+      void bar.offsetWidth; // restart the CSS transition from zero
+      bar.classList.add('is-running');
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      restartBar();
+      if (!paused && !held && !document.hidden) timer = window.setTimeout(() => go(1), SLIDE_MS);
+    };
+    const go = (d: number, announce = false) => {
+      slides[i]!.classList.remove('is-active');
+      slides[i]!.setAttribute('aria-hidden', 'true');
+      i = (i + d + slides.length) % slides.length;
+      const s = slides[i]!;
+      s.classList.remove('is-waiting');
+      s.classList.add('is-active');
+      s.removeAttribute('aria-hidden');
+      num.textContent = pad(i + 1);
+      title.textContent = s.dataset.title ?? '';
+      exif.textContent = s.dataset.exif ?? '';
+      // only a visitor's own move is announced; autoplay changes stay silent
+      live.textContent = announce ? (s.getAttribute('aria-label') ?? '') : '';
+      schedule();
+    };
+    const setPaused = (p: boolean) => {
+      paused = p;
+      pause.setAttribute('aria-pressed', String(p));
+      pause.setAttribute('aria-label', p ? 'Play slideshow' : 'Pause slideshow');
+      schedule();
+    };
+
+    for (const b of root.querySelectorAll('[data-next]')) b.addEventListener('click', () => go(1, true));
+    root.querySelector('[data-prev]')!.addEventListener('click', () => go(-1, true));
+    pause.addEventListener('click', () => setPaused(!paused));
+    root.addEventListener('focusin', e => {
+      held = (e.target as Element).matches(':focus-visible');
+      schedule();
+    });
+    root.addEventListener('focusout', e => {
+      if (root.contains(e.relatedTarget as Node | null)) return;
+      held = false;
+      schedule();
+    });
+    setPaused(paused);
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.altKey || e.metaKey || e.ctrlKey) return;
+      if (e.key === 'ArrowRight') go(1, true);
+      if (e.key === 'ArrowLeft') go(-1, true);
+    };
+    const onVisible = () => schedule();
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('visibilitychange', onVisible);
+
+    let startX = 0;
+    const onDown = (e: PointerEvent) => (startX = e.clientX);
+    const onUp = (e: PointerEvent) => {
+      const dx = e.clientX - startX;
+      if (e.pointerType !== 'mouse' && Math.abs(dx) > 50) go(dx < 0 ? 1 : -1, true);
+    };
+    root.addEventListener('pointerdown', onDown);
+    root.addEventListener('pointerup', onUp);
+
+    onLeave(() => {
+      clearTimeout(timer);
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('visibilitychange', onVisible);
+    });
+  });
+</script>

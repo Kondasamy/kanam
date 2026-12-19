@@ -1,0 +1,21 @@
+KANAM content: all rights reserved
+
+Copyright (c) 2019-2026 Kondasamy Jayaraman. All rights reserved.
+
+The code in this repository is MIT-licensed (see LICENSE). The content is not.
+"Content" means:
+
+  - every photograph and every image derived from one, including everything
+    under public/photos/ and any copy served from a storage bucket;
+  - the signature artwork in src/assets/signature-white.png;
+  - the titles, captions and alt text in src/content/photos/;
+  - the collection and page text in src/content/collections/ and src/pages/about.astro.
+
+You may view the content on the published site. You may not copy, reuse,
+republish, sell, train models on, or make derivative works from it without
+written permission from the copyright holder.
+
+If you fork this project for your own portfolio, delete the content listed
+above and replace it with your own before you publish.
+
+For prints or licensing: hello@kondasamy.com

@@ -1,0 +1,14 @@
+---
+// Your mark, shown in the footer and on About. Swap the PNG for your own, or delete the <Image> to show none.
+import { Image } from 'astro:assets';
+import site from '../../site.config';
+import signature from '../assets/signature-white.png';
+
+interface Props {
+  width: number;
+  class?: string;
+}
+const { width, class: cls } = Astro.props;
+---
+
+<Image src={signature} alt={`${site.photographer.name} signature`} width={width} class={cls} />
